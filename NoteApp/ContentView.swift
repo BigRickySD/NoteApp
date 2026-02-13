@@ -8,72 +8,94 @@
 import SwiftUI
 
 struct ContentView: View {
-
-    @StateObject private var viewModel = NoteViewModel()
-    @State private var showAdd = false
+    @StateObject var viewModel = NoteViewModel()
+    @State private var showAddNote = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                if viewModel.notes.isEmpty {
-                    VStack(spacing: 10) {
-                        Text("No Notes Yet")
-                            .font(.headline)
-                        Text("Tap the pencil icon to add one.")
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 30)
-                    .listRowSeparator(.hidden)
-                } else {
-                    ForEach(viewModel.notes) { note in
-                        NavigationLink {
-                            NoteDetailView(note: note, viewModel: viewModel)
-                        } label: {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(note.title.isEmpty ? "Untitled" : note.title)
-                                        .font(.headline)
-                                        .strikethrough(note.isCompleted)
+        NavigationView {
+            ZStack {
+                Color(.systemGroupedBackground)
+                    .ignoresSafeArea()
 
-                                    Text(note.content)
-                                        .font(.caption)
-                                        .foregroundColor(.gray)
-                                        .lineLimit(1)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+
+                        Text("Notes")
+                            .font(.largeTitle)
+                            .fontWeight(.bold)
+                            .padding(.top, 8)
+
+                        VStack(spacing: 10) {
+                            ForEach(viewModel.notes) { note in
+                                NavigationLink {
+                                    NoteDetailView(note: note, viewModel: viewModel)
+                                } label: {
+                                    NoteRowCard(note: note)
                                 }
-
-                                Spacer()
-
-                                if note.isCompleted {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundColor(.green)
-                                }
+                                .buttonStyle(.plain)
                             }
-                            .padding(.vertical, 6)
+                            .onDelete(perform: viewModel.deleteNotes)
                         }
+
+                        Spacer(minLength: 20)
                     }
-                    .onDelete(perform: viewModel.deleteNotes)
+                    .padding(.horizontal, 18)
+                    .padding(.top, 10)
                 }
             }
-            .listStyle(.plain)
-            .navigationTitle("Notes")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
-                        showAdd = true
+                        showAddNote = true
                     } label: {
-                        Image(systemName: "square.and.pencil")
+                        Image(systemName: "plus")
+                            .font(.title3)
                     }
                 }
             }
-            .sheet(isPresented: $showAdd) {
-                NavigationStack {
-                    EditNoteView(noteToEdit: nil, viewModel: viewModel)
-                }
+            .sheet(isPresented: $showAddNote) {
+                AddNoteView(viewModel: viewModel)
             }
         }
     }
 }
 
+struct NoteRowCard: View {
+    let note: Note
 
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(note.title)
+                    .font(.headline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+                    .strikethrough(note.isCompleted)
+
+                Text(note.content)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer()
+
+            if note.isCompleted {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundColor(.green)
+            }
+
+            Image(systemName: "chevron.right")
+                .font(.subheadline)
+                .foregroundColor(Color(.systemGray3))
+        }
+        .padding(.vertical, 12)
+        .padding(.horizontal, 14)
+        .background(Color.white)
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color(.systemGray5), lineWidth: 1)
+        )
+    }
+}
