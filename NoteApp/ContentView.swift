@@ -13,46 +13,48 @@ struct ContentView: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
-                Color(.systemGroupedBackground)
-                    .ignoresSafeArea()
+            List {
+                Section {
+                    ForEach(viewModel.notes) { note in
+                        ZStack {
+                            NoteRow(note: note)
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-
-                        Text("Notes")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                            .padding(.top, 8)
-
-                        VStack(spacing: 10) {
-                            ForEach(viewModel.notes) { note in
-                                NavigationLink {
-                                    NoteDetailView(note: note, viewModel: viewModel)
-                                } label: {
-                                    NoteRowCard(note: note)
-                                }
-                                .buttonStyle(.plain)
+                            NavigationLink {
+                                NoteDetailView(note: note, viewModel: viewModel)
+                            } label: {
+                                EmptyView()
                             }
-                            .onDelete(perform: viewModel.deleteNotes)
+                            .opacity(0)
                         }
-
-                        Spacer(minLength: 20)
+                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                if let index = viewModel.notes.firstIndex(where: { $0.id == note.id }) {
+                                    viewModel.deleteNotes(at: IndexSet(integer: index))
+                                }
+                            } label: {
+                                Text("Delete")
+                            }
+                        }
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
                 }
             }
+            .listStyle(.insetGrouped)
+            .navigationTitle("Notes")
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         showAddNote = true
                     } label: {
                         Image(systemName: "plus")
-                            .font(.title3)
+                            .foregroundColor(.blue)
                     }
+                    .buttonStyle(.plain)   
                 }
             }
+
+
             .sheet(isPresented: $showAddNote) {
                 AddNoteView(viewModel: viewModel)
             }
@@ -60,7 +62,7 @@ struct ContentView: View {
     }
 }
 
-struct NoteRowCard: View {
+private struct NoteRow: View {
     let note: Note
 
     var body: some View {
@@ -69,7 +71,6 @@ struct NoteRowCard: View {
                 Text(note.title)
                     .font(.headline)
                     .fontWeight(.semibold)
-                    .foregroundColor(.primary)
                     .strikethrough(note.isCompleted)
 
                 Text(note.content)
@@ -89,13 +90,6 @@ struct NoteRowCard: View {
                 .font(.subheadline)
                 .foregroundColor(Color(.systemGray3))
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
-        .background(Color.white)
-        .cornerRadius(12)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(.systemGray5), lineWidth: 1)
-        )
     }
 }
+

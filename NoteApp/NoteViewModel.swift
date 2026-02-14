@@ -45,8 +45,12 @@ final class NoteViewModel: ObservableObject {
         notes[i].isCompleted.toggle()
         saveNotes()
     }
+    
+    func deleteNoteById(_ id: UUID) {
+        notes.removeAll { $0.id == id }
+        saveNotes()
+    }
 
-    // MARK: - Persistence
     private func fileURL() -> URL {
         let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         return dir.appendingPathComponent(fileName)

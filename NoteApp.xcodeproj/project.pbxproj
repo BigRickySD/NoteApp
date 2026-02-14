@@ -10,22 +10,9 @@
 		9C29FA342F3E43550069A3DF /* NoteApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NoteApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		9C54D3EA2F3ECE0E0064AEF2 /* Exceptions for "NoteApp" folder in "NoteApp" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Untitled.swift,
-			);
-			target = 9C29FA332F3E43550069A3DF /* NoteApp */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		9C29FA362F3E43550069A3DF /* NoteApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				9C54D3EA2F3ECE0E0064AEF2 /* Exceptions for "NoteApp" folder in "NoteApp" target */,
-			);
 			path = NoteApp;
 			sourceTree = "<group>";
 		};
